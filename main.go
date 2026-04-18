@@ -78,6 +78,7 @@ var modules = map[string]func(*powerline) []pwl.Segment{
 	"docker":              segmentDocker,
 	"docker-context":      segmentDockerContext,
 	"dotenv":              segmentDotEnv,
+	"azure":               segmentAzure,
 	"duration":            segmentDuration,
 	"exit":                segmentExitCode,
 	"fossil":              segmentFossil,
@@ -123,6 +124,11 @@ func commentsWithDefaults(lines ...string) string {
 
 func main() {
 	flag.Parse()
+
+	if *args.Version {
+		fmt.Println(pwl.Version)
+		return
+	}
 
 	cfg := defaults
 	err := cfg.Load()
