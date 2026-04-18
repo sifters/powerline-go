@@ -147,7 +147,8 @@ var defaults = Config{
 		},
 		"zsh": {
 			ColorTemplate:         "%%{\u001b%s%%}",
-			RootIndicator:         "%#",
+			RootIndicator:         "%(#.#.\xf3\xb0\xbb\xbd)",
+			//RootIndicator:         "%(#.#.\uedc5)",
 			EscapedBackslash:      `\\`,
 			EscapedBacktick:       "\\`",
 			EscapedDollar:         `\$`,
