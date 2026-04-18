@@ -32,6 +32,7 @@ type arguments struct {
 	PrevError              *int
 	NumericExitCodes       *bool
 	IgnoreRepos            *string
+	RootIndicator          *string
 	ShortenGKENames        *bool
 	ShortenEKSNames        *bool
 	ShortenOpenshiftNames  *bool
@@ -47,6 +48,7 @@ type arguments struct {
 	IgnoreWarnings         *bool
 	Time                   *string
 	ViMode                 *string
+	Version                *bool
 }
 
 var args = arguments{
@@ -117,12 +119,14 @@ var args = arguments{
 		"mode",
 		defaults.Mode,
 		commentsWithDefaults("The characters used to make separators between segments.",
-			"(valid choices: patched, compatible, flat)")),
+			"* a JSON file can be specified for custom glyphs",
+			"(valid choices: patched, compatible, flat, /path/to/modename.json)")),
 	Theme: flag.String(
 		"theme",
 		defaults.Theme,
 		commentsWithDefaults("Set this to the theme you want to use",
-			"(valid choices: default, low-contrast, gruvbox, solarized-dark16, solarized-light16)")),
+			"* a JSON file can be specified for custom themes",
+			"(valid choices: default, low-contrast, gruvbox, solarized-dark16, solarized-light16, /path/to/theme.json)")),
 	Shell: flag.String(
 		"shell",
 		defaults.Shell,
@@ -132,19 +136,19 @@ var args = arguments{
 		"modules",
 		strings.Join(defaults.Modules, ","),
 		commentsWithDefaults("The list of modules to load, separated by ','",
-			"(valid choices: aws, bzr, cwd, direnv, docker, docker-context, dotenv, duration, exit, fossil, gcp, git, gitlite, goenv, hg, host, jobs, kube, load, newline, nix-shell, node, perlbrew, perms, plenv, rbenv, root, rvm, shell-var, shenv, ssh, svn, termtitle, terraform-workspace, time, user, venv, vgo, vi-mode, wsl)",
+			"(valid choices: aws, bzr, cwd, direnv, docker, docker-context, dotenv, duration, exit, fossil, gcp, git, gitlite, goenv, hg, host, jobs, kube, load, newline, nix-shell, node, perlbrew, perms, plenv, rbenv, root, rvm, shell-var, shenv, ssh, svn, termtitle, terraform-workspace, time, user, venv, vgo, vi-mode, wsl, azure)",
 			"Unrecognized modules will be invoked as 'powerline-go-MODULE' executable plugins and should output a (possibly empty) list of JSON objects that unmarshal to powerline-go's Segment structs.")),
 	ModulesRight: flag.String(
 		"modules-right",
 		strings.Join(defaults.ModulesRight, ","),
 		comments("The list of modules to load anchored to the right, for shells that support it, separated by ','",
-			"(valid choices: aws, bzr, cwd, direnv, docker, docker-context, dotenv, duration, exit, fossil, gcp, git, gitlite, goenv, hg, host, jobs, kube, load, newline, nix-shell, node, perlbrew, perms, plenv, rbenv, root, rvm, shell-var, shenv, ssh, svn, termtitle, terraform-workspace, time, user, venv, vgo, wsl)",
+			"(valid choices: aws, bzr, cwd, direnv, docker, docker-context, dotenv, duration, exit, fossil, gcp, git, gitlite, goenv, hg, host, jobs, kube, load, newline, nix-shell, node, perlbrew, perms, plenv, rbenv, root, rvm, shell-var, shenv, ssh, svn, termtitle, terraform-workspace, time, user, venv, vgo, wsl, azure)",
 			"Unrecognized modules will be invoked as 'powerline-go-MODULE' executable plugins and should output a (possibly empty) list of JSON objects that unmarshal to powerline-go's Segment structs.")),
 	Priority: flag.String(
 		"priority",
 		strings.Join(defaults.Priority, ","),
 		commentsWithDefaults("Segments sorted by priority, if not enough space exists, the least priorized segments are removed first. Separate with ','",
-			"(valid choices: aws, bzr, cwd, direnv, docker, docker-context, dotenv, duration, exit, fossil, gcp, git, gitlite, goenv, hg, host, jobs, kube, load, newline, nix-shell, node, perlbrew, perms, plenv, rbenv, root, rvm, shell-var, shenv, ssh, svn, termtitle, terraform-workspace, time, user, venv, vgo, vi-mode, wsl)")),
+			"(valid choices: aws, bzr, cwd, direnv, docker, docker-context, dotenv, duration, exit, fossil, gcp, git, gitlite, goenv, hg, host, jobs, kube, load, newline, nix-shell, node, perlbrew, perms, plenv, rbenv, root, rvm, shell-var, shenv, ssh, svn, termtitle, terraform-workspace, time, user, venv, vgo, vi-mode, wsl, azure)")),
 	MaxWidthPercentage: flag.Int(
 		"max-width",
 		defaults.MaxWidthPercentage,
@@ -197,6 +201,12 @@ var args = arguments{
 			"An alias maps a path like foo/bar/baz to a short name like FBB.",
 			"Specify these as key/value pairs like foo/bar/baz=FBB.",
 			"Use '~' for your home dir. You may need to escape this character to avoid shell substitution.")),
+	RootIndicator: flag.String(
+		"root-indicator",
+		"",
+		comments("Override the root indicator for the current shell. Defaults to the shell's built-in indicator if not set.",
+		"Custom glyphs can be specified to override prompt defaults to change user/root shell prompt indicators.",
+		"(examples of overrides and patched glyph usage: '>>', $'%(#.#.>)', $'\uef3b')" )),
 	Duration: flag.String(
 		"duration",
 		defaults.Duration,
@@ -231,4 +241,8 @@ var args = arguments{
 		"vi-mode",
 		defaults.ViMode,
 		comments("The current vi-mode (eg. KEYMAP for zsh) for vi-module module")),
+	Version: flag.Bool(
+		"version",
+		false,
+		comments("Print the current version and exit")),
 }
