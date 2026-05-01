@@ -92,6 +92,9 @@ func newPowerline(cfg Config, cwd string, align alignment) *powerline {
 		cfg.Shell = detectShell(shellExe)
 	}
 	p.shell = cfg.Shells[cfg.Shell]
+	if *args.RootIndicator != "" {
+		p.shell.RootIndicator = *args.RootIndicator
+	}
 	p.reset = fmt.Sprintf(p.shell.ColorTemplate, "[0m")
 	p.symbols = cfg.Modes[cfg.Mode]
 	p.priorities = make(map[string]int)
